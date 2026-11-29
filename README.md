@@ -19,7 +19,7 @@ Betterleaks is a modern, open-source secrets detection tool built as the success
 ## Quick Start
 
 ```yaml
-- uses: dortort/betterleaks-action@v0.2.0
+- uses: dortort/betterleaks-action@v0.3.0
   with:
     github-token: ${{ secrets.GITHUB_TOKEN }}
 ```
@@ -46,7 +46,7 @@ jobs:
         with:
           fetch-depth: 0  # Required for git scan mode
 
-      - uses: dortort/betterleaks-action@v0.2.0
+      - uses: dortort/betterleaks-action@v0.3.0
         id: betterleaks
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
@@ -74,7 +74,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      - uses: dortort/betterleaks-action@v0.2.0
+      - uses: dortort/betterleaks-action@v0.3.0
         id: betterleaks
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
@@ -91,7 +91,7 @@ The job summary, `leaks-found`, `leak-count`, and `exit-code` outputs all work w
 ## Full Usage
 
 ```yaml
-- uses: dortort/betterleaks-action@v0.2.0
+- uses: dortort/betterleaks-action@v0.3.0
   with:
     # Betterleaks v1.x version (e.g., v1.10.1 or latest)
     # On v0.x, 'latest' resolves the newest stable Betterleaks v1.x release.
