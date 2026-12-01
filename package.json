@@ -30,7 +30,7 @@
     "@actions/tool-cache": "^4.0.0"
   },
   "devDependencies": {
-    "@types/node": "^24.19.2",
+    "@types/node": "^26.6.6",
     "@vercel/ncc": "^0.45.0",
     "@vitest/coverage-v8": "^5.1.0",
     "typescript": "^7.0.2",
