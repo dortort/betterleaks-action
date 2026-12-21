@@ -227,6 +227,9 @@ jobs:
   integration-stdin-latest:
     name: Integration - Stdin and Latest
     runs-on: ubuntu-latest
+    # The unpinned `latest` binary inherits the job token; keep it read-only.
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v7
 
