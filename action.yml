@@ -7,7 +7,7 @@ branding:
 
 inputs:
   version:
-    description: 'Betterleaks v2 version (e.g., v2.0.0, v2.0.0-rc.16, latest, or latest-rc)'
+    description: 'Betterleaks v2 version (e.g., v2.0.3, latest, or latest-rc)'
     required: false
     default: 'latest'
   scan-mode:

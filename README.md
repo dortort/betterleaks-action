@@ -20,12 +20,12 @@ A GitHub Action for scanning repositories and filesystems for secrets and creden
 
 ## Quick Start
 
-For reproducible builds, pin a concrete Betterleaks v2 version (or use `version: 'latest'` once `v2.0.0` stable ships; while v2 is in release candidate, pin an explicit tag like `v2.0.0-rc.16` or use `version: 'latest-rc'`):
+For reproducible builds, pin a concrete Betterleaks v2 release (or use `version: 'latest'` to track the newest stable v2.x release):
 
 ```yaml
 - uses: dortort/betterleaks-action@v1
   with:
-    version: 'v2.0.0' # Pin an explicit v2 release (or e.g. 'v2.0.0-rc.16')
+    version: 'v2.0.3' # Pin an explicit v2 release
     github-token: ${{ secrets.GITHUB_TOKEN }}
 ```
 
@@ -54,7 +54,7 @@ jobs:
       - uses: dortort/betterleaks-action@v1
         id: betterleaks
         with:
-          version: 'v2.0.0'
+          version: 'v2.0.3'
           github-token: ${{ secrets.GITHUB_TOKEN }}
           fail-on-leak: 'false'
 
@@ -95,7 +95,7 @@ jobs:
       - uses: dortort/betterleaks-action@v1
         id: betterleaks
         with:
-          version: 'v2.0.0'
+          version: 'v2.0.3'
           report-format: 'json'
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
@@ -111,7 +111,7 @@ jobs:
 ```yaml
 - uses: dortort/betterleaks-action@v1
   with:
-    # Betterleaks v2 version: explicit pin (recommended, e.g., v2.0.0 or v2.0.0-rc.16),
+    # Betterleaks v2 version: explicit pin (recommended, e.g., v2.0.3),
     # 'latest' (newest stable v2.x), or 'latest-rc' (newest v2.x including release candidates)
     version: 'latest'
 
@@ -166,7 +166,7 @@ jobs:
 
 | Input | Description | Default |
 |-------|-------------|---------|
-| `version` | Betterleaks v2 version (`v2.0.0`, `v2.0.0-rc.16`, `latest`, or `latest-rc`) | `latest` |
+| `version` | Betterleaks v2 version (`v2.0.3`, `latest`, or `latest-rc`) | `latest` |
 | `scan-mode` | Scan mode: `filesystem` (`fs`), `git`, `stdin`, `auto` | `auto` |
 | `scan-path` | Path to scan (positional argument for `filesystem` and `git`) | `.` |
 | `config` | Path to Betterleaks v2 config file | |
@@ -195,9 +195,9 @@ jobs:
 
 ## Version Resolution
 
-- **Explicit version (recommended)**: Pass a concrete tag such as `version: 'v2.0.0'` or `version: 'v2.0.0-rc.16'` for reproducible CI runs and zero GitHub API calls.
-- **`latest`**: Resolves to the newest non-draft, non-prerelease `v2.x` release on `betterleaks/betterleaks`. Fails clearly if no stable `v2.x` release has been published yet.
-- **`latest-rc`**: Resolves to the newest non-draft `v2.x` release, including `v2.0.0-rc.*` release candidates (and prefers stable `v2.0.0+` once published).
+- **Explicit version (recommended)**: Pass a concrete tag such as `version: 'v2.0.3'` for reproducible CI runs and zero GitHub API calls. The tag must have a published GitHub Release with binaries; upstream `v2.0.0` and `v2.0.1` are git tags only, so the earliest installable stable version is `v2.0.2`.
+- **`latest`**: Resolves to the newest non-draft, non-prerelease `v2.x` release on `betterleaks/betterleaks`.
+- **`latest-rc`**: Resolves to the newest non-draft `v2.x` release, including release candidates (a stable release outranks its own release candidates).
 - **v1 versions rejected**: Passing a `v1.x` version fails fast and points to `dortort/betterleaks-action@v0.3.0`.
 
 ## Scan Modes
@@ -232,7 +232,7 @@ When upgrading to Betterleaks v2:
 
 | v0.x Input / Behavior | v1+ (Betterleaks v2) Equivalent |
 |---|---|
-| `version: 'v1.x.y'` | Requires `v2.x` (e.g. `v2.0.0` or `v2.0.0-rc.16`). Stay on `dortort/betterleaks-action@v0.3.0` for Betterleaks v1. |
+| `version: 'v1.x.y'` | Requires `v2.x` (e.g. `v2.0.3`). Stay on `dortort/betterleaks-action@v0.3.0` for Betterleaks v1. |
 | `scan-mode: 'dir'` | Use `scan-mode: 'filesystem'` (or `'fs'`). `'dir'` is accepted as a deprecated alias with a warning. |
 | `validation: 'true'` (default `'true'`) | Replaced by `validate: 'false'` (opt-in) and `analyze: 'false'` (opt-in, implies `validate`). |
 | `report-format: 'csv' \| 'junit' \| 'template'` | Removed in Betterleaks v2. Use `'sarif'` (built-in SARIF 2.1.0 converter), `'json'`, or `'jsonl'`. |
