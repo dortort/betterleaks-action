@@ -23,7 +23,7 @@ jobs:
         id: json-scan
         uses: ./
         with:
-          version: 'v2.0.0-rc.16'
+          version: 'v2.0.3'
           scan-mode: filesystem
           scan-path: test-fixtures
           report-format: json
@@ -33,7 +33,7 @@ jobs:
         id: jsonl-scan
         uses: ./
         with:
-          version: 'v2.0.0-rc.16'
+          version: 'v2.0.3'
           scan-mode: fs
           scan-path: test-fixtures
           report-format: jsonl
@@ -43,7 +43,7 @@ jobs:
         id: dir-scan
         uses: ./
         with:
-          version: 'v2.0.0-rc.16'
+          version: 'v2.0.3'
           scan-mode: dir
           scan-path: test-fixtures
           report-format: json
@@ -54,7 +54,7 @@ jobs:
         id: git-scan
         uses: ./
         with:
-          version: 'v2.0.0-rc.16'
+          version: 'v2.0.3'
           scan-mode: git
           report-format: sarif
           report-path: git-results.sarif
@@ -67,7 +67,7 @@ jobs:
         id: clean-scan
         uses: ./
         with:
-          version: 'v2.0.0-rc.16'
+          version: 'v2.0.3'
           scan-mode: filesystem
           scan-path: empty-scan-dir
           report-format: sarif
@@ -134,7 +134,7 @@ jobs:
         id: scan
         uses: ./
         with:
-          version: 'v2.0.0-rc.16'
+          version: 'v2.0.3'
           scan-mode: filesystem
           scan-path: test-fixtures
           report-format: sarif
@@ -167,8 +167,8 @@ jobs:
 
           const [run] = sarif.runs
           assert.equal(run.tool.driver.name, 'Betterleaks')
-          assert.equal(run.tool.driver.version, '2.0.0-rc.16')
-          assert.equal(run.tool.driver.semanticVersion, '2.0.0-rc.16')
+          assert.equal(run.tool.driver.version, '2.0.3')
+          assert.equal(run.tool.driver.semanticVersion, '2.0.3')
           assert.ok(run.tool.driver.rules.length >= 1)
           assert.equal(run.results.length, leakCount)
           assert.equal(run.invocations[0].executionSuccessful, true)
@@ -199,7 +199,7 @@ jobs:
           SUMMARY_FILE="$(mktemp)"
           OUTPUT_FILE="$(mktemp)"
           env \
-            INPUT_VERSION="v2.0.0-rc.16" \
+            INPUT_VERSION="v2.0.3" \
             "INPUT_SCAN-MODE=filesystem" \
             "INPUT_SCAN-PATH=test-fixtures" \
             "INPUT_REPORT-FORMAT=sarif" \
@@ -220,8 +220,55 @@ jobs:
           const summary = fs.readFileSync(process.argv[2], 'utf8')
           assert.ok(summary.includes('Betterleaks Scan Results'))
           assert.ok(summary.includes('Findings by Rule'))
-          assert.ok(summary.includes('Betterleaks 2.0.0-rc.16'))
+          assert.ok(summary.includes('Betterleaks 2.0.3'))
           console.log('Verified rendered job summary')
+          EOF
+
+  integration-stdin-latest:
+    name: Integration - Stdin and Latest
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # `uses:` steps cannot receive piped input, so stdin mode is
+      # exercised by invoking the bundled entrypoint directly.
+      - name: Run stdin scan with version latest
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          OUTPUT_FILE="$(mktemp)"
+          env \
+            INPUT_VERSION=latest \
+            "INPUT_SCAN-MODE=stdin" \
+            "INPUT_REPORT-FORMAT=sarif" \
+            "INPUT_REPORT-PATH=stdin-results.sarif" \
+            INPUT_REDACT=true \
+            "INPUT_NO-COLOR=true" \
+            "INPUT_NO-BANNER=true" \
+            INPUT_VALIDATE=false \
+            INPUT_ANALYZE=false \
+            "INPUT_FAIL-ON-LEAK=false" \
+            "INPUT_GITHUB-TOKEN=$GITHUB_TOKEN" \
+            INPUT_TIMEOUT=60 \
+            GITHUB_OUTPUT="$OUTPUT_FILE" \
+            node dist/index.js < test-fixtures/fake-secrets.txt
+          grep -A1 '^leak-count<<' "$OUTPUT_FILE" | tail -n1 > stdin-leak-count.txt
+
+      - name: Verify stdin SARIF and latest stable resolution
+        run: |
+          node - <<'EOF'
+          const assert = require('node:assert/strict')
+          const fs = require('node:fs')
+
+          const leakCount = Number(fs.readFileSync('stdin-leak-count.txt', 'utf8').trim())
+          assert.ok(leakCount >= 1, `expected leak-count >= 1, got ${leakCount}`)
+
+          const sarif = JSON.parse(fs.readFileSync('stdin-results.sarif', 'utf8'))
+          assert.equal(sarif.version, '2.1.0')
+          const [run] = sarif.runs
+          assert.match(run.tool.driver.version, /^2\.\d+\.\d+$/, 'latest must resolve to a stable v2 release')
+          assert.equal(run.results.length, leakCount)
+          console.log(`Verified stdin scan with latest (Betterleaks ${run.tool.driver.version}, ${leakCount} finding(s))`)
           EOF
 
   integration-cross-platform:
@@ -238,7 +285,7 @@ jobs:
         id: scan
         uses: ./
         with:
-          version: 'v2.0.0-rc.16'
+          version: 'v2.0.3'
           scan-mode: filesystem
           scan-path: test-fixtures
           report-format: sarif
@@ -272,8 +319,8 @@ jobs:
 
           const [run] = sarif.runs
           assert.equal(run.tool.driver.name, 'Betterleaks')
-          assert.equal(run.tool.driver.version, '2.0.0-rc.16')
-          assert.equal(run.tool.driver.semanticVersion, '2.0.0-rc.16')
+          assert.equal(run.tool.driver.version, '2.0.3')
+          assert.equal(run.tool.driver.semanticVersion, '2.0.3')
           assert.ok(run.tool.driver.rules.length >= 1)
           assert.equal(run.results.length, leakCount)
           assert.equal(run.invocations[0].executionSuccessful, true)
