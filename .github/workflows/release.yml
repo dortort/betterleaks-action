@@ -2,8 +2,10 @@ name: Release
 
 on:
   push:
+    # Full semver tags only, so moving the floating major tag (e.g. v1)
+    # does not create a release.
     tags:
-      - 'v*'
+      - 'v*.*.*'
 
 permissions:
   contents: write
